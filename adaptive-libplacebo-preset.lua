@@ -13,7 +13,7 @@ Use the included `adaptive-libplacebo-preset.conf` file.
 
 --- Tables
 -- section: tables
-
+--
 --- a user can modify these values in script-opts.
 -- '%mpv-config-dir%/script-opts/adaptive-libplacebo-preset.conf'.
 -- all durations are in seconds
@@ -93,7 +93,7 @@ local cooldown_until = 8.0
 
 --- Script Functions
 -- section: functions
-
+--
 --- get exact playback position.
 -- function: now
 -- return: playback_position
@@ -245,7 +245,7 @@ local function on_seek()
 end
 
 --- set default key binds to manually set libplacebo-opts preset
--- (based on alt+[1-6])
+-- use alt+[1-6]
 -- section: default_keybinds
 mp.add_key_binding("alt+1", "preset_high_plus", set_libplacebo_opts("high_quality_plus", "user"))
 mp.add_key_binding("alt+2", "preset_high", set_libplacebo_opts("high_quality", "user"))
