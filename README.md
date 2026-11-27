@@ -16,23 +16,24 @@ This script for the MPV media player adaptively adjusts the **libplacebo** prese
 
 ## Requirements
 
-Mpv media player built with libplacebo and lua support (the version installed via your package manager almost certainly meets this criteria).
+[Mpv media player](https://mpv.io/) built with libplacebo and lua support (the version installed via your package manager almost certainly meets this criteria).
 
 ## Custom Options
 
 You can modify the following settings using the included
 *adaptive-libplacebo-preset.conf* file:
 
-- **adaptive_switch**: Enable or disable adaptive switching.
-- **initial_preset**: Preset for standard videos.
-- **initial_high_res_preset**: Preset for high resolution videos.
-- **show_osd**: Display on-screen messages.
-- **osd_duration**: Duration of on-screen messages.
-- **check_interval**: Interval for frame drop checks.
-- **startup_grace**: Grace period after video start.
-- **seek_grace**: Grace period after seeking.
-- **switch_cooldown**: Cooldown period after preset changes.
-- **downgrade_threshold**: Threshold for frame drops before switching presets.
+- **adaptive_switch** (bool): Enable or disable adaptive switching.
+- **initial_preset** (str): Preset for standard videos.
+- **initial_high_res_preset** (str): Preset for high resolution videos.
+- **show_osd** (bool): Display on-screen messages.
+- **osd_duration** (float): Duration of on-screen messages.
+- **check_interval** (float): Interval for frame drop checks.
+- **startup_grace** (float): Grace period after video start.
+- **seek_grace** (float): Grace period after seeking.
+- **switch_cooldown** (float): Cooldown period after preset changes.
+- **downgrade_threshold** (int): Threshold for frame drops before switching
+  presets.
 
 ## Usage
 
@@ -44,7 +45,7 @@ You can modify the following settings using the included
    - **Windows**: %APPDATA%\mpv\script-opts
 3. Load an MPV video and observe the on-screen messages and logs for preset switches.
 
-** Key Bindings
+## Key Bindings
 
 By default, the various presets are bound to `alt+[1-6]`. To change these bindings, add:
 
