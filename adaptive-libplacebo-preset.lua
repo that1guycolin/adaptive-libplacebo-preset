@@ -244,15 +244,24 @@ local function on_seek()
   reset_counters()
 end
 
+--- [helper function that creates keybindings for manually setting libplacebo-opts preset]
+-- function: bind_preset
+-- param: key
+local function bind_preset(key, name, preset)
+  mp.add_key_binding(key, name, function()
+    set_libplacebo_opts(preset, "manually set by user")
+  end)
+end
+
 --- set default key binds to manually set libplacebo-opts preset
 -- use alt+[1-6]
 -- section: default_keybinds
-mp.add_key_binding("alt+1", "preset_high_plus", set_libplacebo_opts("high_quality_plus", "user"))
-mp.add_key_binding("alt+2", "preset_high", set_libplacebo_opts("high_quality", "user"))
-mp.add_key_binding("alt+3", "preset_default_plus", set_libplacebo_opts("default_plus", "user"))
-mp.add_key_binding("alt+4", "preset_default", set_libplacebo_opts("default", "user"))
-mp.add_key_binding("alt+5", "preset_fast_plus", set_libplacebo_opts("fast_plus", "user"))
-mp.add_key_binding("alt+6", "preset_fast", set_libplacebo_opts("fast", "user"))
+bind_preset("alt+1", "preset_high_plus", "high_quality_plus")
+bind_preset("alt+2", "preset_high", "high_quality")
+bind_preset("alt+3", "preset_default_plus", "default_plus")
+bind_preset("alt+4", "preset_default", "default")
+bind_preset("alt+5", "preset_fast_plus", "fast_plus")
+bind_preset("alt+6", "preset_fast", "fast")
 
 --- register mpv event handlers and periodic timers.
 -- section: event_handlers
