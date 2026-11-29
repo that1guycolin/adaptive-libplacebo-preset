@@ -18,7 +18,7 @@ Use the included `adaptive-libplacebo-preset.conf` file.
 -- '%mpv-config-dir%/script-opts/adaptive-libplacebo-preset.conf'.
 -- all durations are in seconds
 -- table: opts
-local settings = {
+local opts = {
   adaptive_switch = true, -- whether to run frame drop check
 
   initial_preset = "high_quality_plus", -- initial preset for standard videos
@@ -40,8 +40,8 @@ local settings = {
 -- section: tables_fields
 local mp = require("mp")
 local msg = require("mp.msg")
-local opts = require("mp.options")
-opts.read_options(settings, "adaptive_liblacebo_preset", true)
+local options = require("mp.options")
+options.read_options(opts, "adaptive_liblacebo_preset", true)
 
 local PRESET_HIGH_PLUS = 1
 local PRESET_HIGH = 2
@@ -81,7 +81,7 @@ local PRESETS = {
     "downscaler=gaussian",
   },
   fast = {
-    "preset-fast",
+    "preset=fast",
   },
 }
 
