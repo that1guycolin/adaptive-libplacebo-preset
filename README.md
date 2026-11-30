@@ -1,6 +1,8 @@
 # Adaptive Libplacebo Preset
 
-This script for the MPV media player adaptively adjusts the **libplacebo** preset based on frame drop telemetry, ensuring smooth playback while maximizing video quality.
+This script for the MPV media player adaptively adjusts the **libplacebo**
+preset (libplacebo_opts=preset) based on frame drop telemetry, ensuring smooth
+playback while maximizing video quality.
 
 ## Libplacebo Presets
 
@@ -16,7 +18,9 @@ This script for the MPV media player adaptively adjusts the **libplacebo** prese
 
 ## Requirements
 
-[Mpv media player](https://mpv.io/) built with libplacebo and lua support (the version installed via your package manager almost certainly meets this criteria).
+[Mpv media player](https://mpv.io/) built with libplacebo and lua support (the
+version installed via your package manager almost certainly meets these
+criteria).
 
 ## Custom Options
 
@@ -37,23 +41,29 @@ You can modify the following settings using the included
 
 ## Usage
 
-1. Place the *adaptive-libplacebo-preset.lua* script in your MPV scripts directory.
+1. Place the *adaptive-libplacebo-preset.lua* script in your MPV scripts
+   directory.
    - **Unix/MacOS**: ~/.config/mpv/scripts
    - **Windows**: %APPDATA%\mpv\scripts
-2. Place the *adaptive-libplacebo-preset.conf* configuration file in your MPV script options directory.
+2. Place the *adaptive-libplacebo-preset.conf* configuration file in your MPV
+   script options directory.
    - **Unix/MacOS**: ~/.config/mpv/script-opts
    - **Windows**: %APPDATA%\mpv\script-opts
-3. Load an MPV video and observe the on-screen messages and logs for preset switches.
+3. Load an MPV video and observe the on-screen messages and logs for preset
+   switches.
 
 ## Key Bindings
 
-By default, the various presets are bound to `alt+[1-6]`. To change these bindings, add:
+By default, the various presets are bound to `alt+[1-6]`. To change these
+bindings, add:
 
 ```input.conf
 [key] script-message-to adaptive-libplacebo-preset [preset]
 ```
 
-where `[key]` is the desired key and `[preset]` is one of preset_high_plus, preset_high, preset_default_plus, preset_default, preset_fast_plus, or preset_fast.
+where `[key]` is the desired key and `[preset]` is one of preset_high_plus,
+preset_high, preset_default_plus, preset_default, preset_fast_plus, or
+preset_fast.
 
 ## License
 
