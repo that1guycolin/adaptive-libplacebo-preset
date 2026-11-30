@@ -1,11 +1,14 @@
 -- -*- mode: lua; -*-
 --# selene: allow(unused_variable, unscoped_variables)
 -- config.ld
-project = "adaptive-libplacebo-preset"
-title = "Adaptive Libplacebo Preset Documentation"
-description = "Usage documentation for AdaptiveLibplaceboPreset."
-format = "markdown"
 file = "adaptive-libplacebo-preset.lua"
+project = "Adaptive Libplacebo Preset"
+title = "Reference"
+all = true
+format = "markdown"
+output = "REFERENCE"
 dir = "docs"
-readme = "README.md"
 colon = true
+boilerplate = true
+description = "Extra, highly-specific documentation."
+readme = "README.md"
