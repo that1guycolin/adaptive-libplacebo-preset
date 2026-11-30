@@ -8,7 +8,6 @@ Use the included `adaptive-libplacebo-preset.conf` file.
 -- usage: mpv plugin to set 'libplacebo-opts=preset' based on frame drops.
 -- author: Colin Loeffler (that1guycolin)
 -- license: MIT
--- release: 0.1
 -- copyright: 2026 Colin Loeffler
 
 --- Tables.
