@@ -10,9 +10,6 @@ Use the included `adaptive-libplacebo-preset.conf` file.
 -- license: MIT
 -- copyright: 2026 Colin Loeffler
 
---- Tables.
--- section: tables
-
 --- Options the user can change in script-opts.
 -- Linux/MacOS- "~/.config/mpv/script-opts/adaptive-libplacebo-preset.conf".
 -- Windows- "%APPDATA%\mpv\script-opts\adaptive-libplacebo-preset.conf"
@@ -83,7 +80,8 @@ local fast = {
   "preset=fast",
 }
 
---- Define the three built-in `libplacebo-opts=preset` values & their `plus` variations.
+--- Define the six PRESET options.
+-- The three built-in `libplacebo-opts=preset` values & a `plus` variations for each.
 local PRESETS = {
   high_quality_plus,
   high_quality,
@@ -98,9 +96,6 @@ local last_decoder_drops = nil
 local last_vo_drops = nil
 local ignore_until = 0.0
 local cooldown_until = 8.0
-
---- Script Functions.
--- section: functions
 
 --- Return the current time in seconds.
 -- treturn: number current time in seconds
