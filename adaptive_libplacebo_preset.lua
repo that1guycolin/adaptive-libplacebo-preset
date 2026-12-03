@@ -37,13 +37,6 @@ local msg = require("mp.msg")
 local options = require("mp.options")
 options.read_options(opts, "adaptive_libplacebo_preset", true)
 
-local HIGH_PLUS = 1
-local HIGH = 2
-local DEFAULT_PLUS = 3
-local DEFAULT = 4
-local FAST_PLUS = 5
-local FAST = 6
-
 --- High quality preset using ewa_lanczossharp for scaling.
 local high_quality_plus = {
   "preset=high_quality",
@@ -83,12 +76,12 @@ local fast = {
 --- Define the six PRESET options.
 -- The three built-in `libplacebo-opts=preset` values & a `plus` variations for each.
 local PRESETS = {
-  high_quality_plus,
-  high_quality,
-  default_plus,
-  default,
-  fast_plus,
-  fast,
+  high_quality_plus = high_quality_plus,
+  high_quality = high_quality,
+  default_plus = default_plus,
+  default = default,
+  fast_plus = fast_plus,
+  fast = fast,
 }
 
 local current = nil
@@ -140,19 +133,12 @@ end
 -- string: reason (optional) explanation of why the preset is changing
 local function set_libplacebo_opts(preset_name, reason)
   set_libplacebo_bundle(preset_name)
-  current = ({
-    high_quality_plus = HIGH_PLUS,
-    high_quality = HIGH,
-    default_plus = DEFAULT_PLUS,
-    default = DEFAULT,
-    fast_plus = FAST_PLUS,
-    fast = FAST,
-  })[preset_name]
+  current = preset_name
 
   cooldown_until = now() + opts.switch_cooldown
   reset_counters()
 
-  local disp_txt = "libplacebo preset: " .. preset
+  local disp_txt = "libplacebo preset: " .. preset_name
   if reason then
     disp_txt = disp_txt .. " (" .. reason .. ")"
   end
@@ -194,15 +180,15 @@ local function framedrop_downgrade()
   last_vo_drops = vo
 
   if delta_total >= opts.downgrade_threshold then
-    if current == HIGH_PLUS then
+    if current == high_quality_plus then
       set_libplacebo_opts("high_quality", "frame_drops")
-    elseif current == HIGH then
+    elseif current == high_quality then
       set_libplacebo_opts("default_plus", "frame_drops")
-    elseif current == DEFAULT_PLUS then
+    elseif current == default_plus then
       set_libplacebo_opts("default", "frame_drops")
-    elseif current == DEFAULT then
+    elseif current == default then
       set_libplacebo_opts("fast_plus", "frame_drops")
-    elseif current == FAST_PLUS then
+    elseif current == fast_plus then
       set_libplacebo_opts("fast", "frame_drops")
     end
   end
