@@ -37,12 +37,12 @@ local msg = require("mp.msg")
 local options = require("mp.options")
 options.read_options(opts, "adaptive_libplacebo_preset", true)
 
-local PRESET_HIGH_PLUS = 1
-local PRESET_HIGH = 2
-local PRESET_DEFAULT_PLUS = 3
-local PRESET_DEFAULT = 4
-local PRESET_FAST_PLUS = 5
-local PRESET_FAST = 6
+local HIGH_PLUS = 1
+local HIGH = 2
+local DEFAULT_PLUS = 3
+local DEFAULT = 4
+local FAST_PLUS = 5
+local FAST = 6
 
 --- High quality preset using ewa_lanczossharp for scaling.
 local high_quality_plus = {
@@ -91,7 +91,7 @@ local PRESETS = {
   fast,
 }
 
-local current_preset = nil
+local current = nil
 local last_decoder_drops = nil
 local last_vo_drops = nil
 local ignore_until = 0.0
@@ -128,9 +128,9 @@ local function reset_counters()
 end
 
 --- Set `libplacebo_opts=preset` & related values.
--- string: preset one of the six fields in 'PRESET'
-local function set_libplacebo_bundle(preset)
-  for _, opt in ipairs(PRESETS[preset]) do
+-- string: preset_name one of the six fields in 'PRESET'
+local function set_libplacebo_bundle(preset_name)
+  for _, opt in ipairs(PRESETS[preset_name]) do
     mp.commandv("change-list", "libplacebo-opts", "set", opt)
   end
 end
@@ -138,16 +138,16 @@ end
 --- Apply a libplacebo preset and update internal state, cooldown, and osd.
 -- string: preset one of the six fields in 'PRESETS'
 -- string: reason (optional) explanation of why the preset is changing
-local function set_libplacebo_opts(preset, reason)
-  set_libplacebo_bundle(preset)
-  current_preset = ({
-    high_quality_plus = PRESET_HIGH_PLUS,
-    high_quality = PRESET_HIGH,
-    default_plus = PRESET_DEFAULT_PLUS,
-    default = PRESET_DEFAULT,
-    fast_plus = PRESET_FAST_PLUS,
-    fast = PRESET_FAST,
-  })[preset]
+local function set_libplacebo_opts(preset_name, reason)
+  set_libplacebo_bundle(preset_name)
+  current = ({
+    high_quality_plus = HIGH_PLUS,
+    high_quality = HIGH,
+    default_plus = DEFAULT_PLUS,
+    default = DEFAULT,
+    fast_plus = FAST_PLUS,
+    fast = FAST,
+  })[preset_name]
 
   cooldown_until = now() + opts.switch_cooldown
   reset_counters()
@@ -194,15 +194,15 @@ local function framedrop_downgrade()
   last_vo_drops = vo
 
   if delta_total >= opts.downgrade_threshold then
-    if current_preset == PRESET_HIGH_PLUS then
+    if current == HIGH_PLUS then
       set_libplacebo_opts("high_quality", "frame_drops")
-    elseif current_preset == PRESET_HIGH then
+    elseif current == HIGH then
       set_libplacebo_opts("default_plus", "frame_drops")
-    elseif current_preset == PRESET_DEFAULT_PLUS then
+    elseif current == DEFAULT_PLUS then
       set_libplacebo_opts("default", "frame_drops")
-    elseif current_preset == PRESET_DEFAULT then
+    elseif current == DEFAULT then
       set_libplacebo_opts("fast_plus", "frame_drops")
-    elseif current_preset == PRESET_FAST_PLUS then
+    elseif current == FAST_PLUS then
       set_libplacebo_opts("fast", "frame_drops")
     end
   end
