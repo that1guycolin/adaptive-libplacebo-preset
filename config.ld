@@ -1,7 +1,7 @@
 -- -*- mode: lua; -*-
 --# selene: allow(unused_variable, unscoped_variables)
 -- config.ld
-file = "adaptive-libplacebo-preset.lua"
+file = "adaptive_libplacebo_preset.lua"
 project = "Adaptive Libplacebo Preset"
 title = "Reference"
 all = true

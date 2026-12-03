@@ -1,18 +1,18 @@
 --[[--
 DO NOT MODIFY THIS FILE DIRECTLY.
-Use the included `adaptive-libplacebo-preset.conf` file.
+Use the included `adaptive_libplacebo_preset.conf` file.
 --]]
 
 --- Adaptive Libplacebo Preset
--- script: adaptive-libplacebo-preset
+-- script: adaptive_libplacebo_preset
 -- usage: mpv plugin to set 'libplacebo-opts=preset' based on frame drops.
 -- author: Colin Loeffler (that1guycolin)
 -- license: MIT
 -- copyright: 2026 Colin Loeffler
 
 --- Options the user can change in script-opts.
--- Linux/MacOS- "~/.config/mpv/script-opts/adaptive-libplacebo-preset.conf".
--- Windows- "%APPDATA%\mpv\script-opts\adaptive-libplacebo-preset.conf"
+-- Linux/MacOS- "~/.config/mpv/script-opts/adaptive_libplacebo_preset.conf".
+-- Windows- "%APPDATA%\mpv\script-opts\adaptive_libplacebo_preset.conf"
 -- All durations are in seconds
 local opts = {
   adaptive_switch = true, -- (bool) whether to run frame drop check
@@ -157,7 +157,7 @@ local function set_libplacebo_opts(preset, reason)
     disp_txt = disp_txt .. " (" .. reason .. ")"
   end
   osd(disp_txt)
-  msg.info("[adaptive-libplacebo-preset] " .. disp_txt)
+  msg.info("[adaptive_libplacebo_preset] " .. disp_txt)
 end
 
 --- Check frame drop counts and downgrade preset if threshold is exceeded.

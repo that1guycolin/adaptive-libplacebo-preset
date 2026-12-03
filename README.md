@@ -25,7 +25,7 @@ criteria).
 ## Custom Options
 
 You can modify the following settings using the included
-*adaptive-libplacebo-preset.conf* file:
+*adaptive_libplacebo_preset.conf* file:
 
 - **adaptive_switch** (bool): Enable or disable adaptive switching.
 - **initial_preset** (str): Preset for standard videos.
@@ -41,11 +41,11 @@ You can modify the following settings using the included
 
 ## Usage
 
-1. Place the *adaptive-libplacebo-preset.lua* script in your MPV scripts
+1. Place the *adaptive_libplacebo_preset.lua* script in your MPV scripts
    directory.
    - **Unix/MacOS**: ~/.config/mpv/scripts
    - **Windows**: %APPDATA%\mpv\scripts
-2. Place the *adaptive-libplacebo-preset.conf* configuration file in your MPV
+2. Place the *adaptive_libplacebo_preset.conf* configuration file in your MPV
    script options directory.
    - **Unix/MacOS**: ~/.config/mpv/script-opts
    - **Windows**: %APPDATA%\mpv\script-opts
@@ -58,7 +58,7 @@ By default, the various presets are bound to `alt+[1-6]`. To change these
 bindings, add:
 
 ```input.conf
-[key] script-message-to adaptive-libplacebo-preset [preset]
+[key] script-message-to adaptive_libplacebo_preset [preset]
 ```
 
 where `[key]` is the desired key and `[preset]` is one of preset_high_plus,
