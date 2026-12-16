@@ -37,23 +37,25 @@ local msg = require("mp.msg")
 local options = require("mp.options")
 options.read_options(opts, "adaptive_libplacebo_preset", true)
 
---- High quality preset using ewa_lanczossharp for scaling.
+--- High quality preset using ewa_lanczos4sharpest for upscaling & mitchell for downscaling.
 local high_quality_plus = {
   "preset=high_quality",
-  "upscaler=ewa_lanczossharp",
-  "downscaler=ewa_lanczossharp",
+  "upscaler=ewa_lanczos4sharpest",
+  "downscaler=mitchell",
 }
 
 --- High quality preset.
 local high_quality = {
-  "preset = high_quality",
+  "preset=high_quality",
 }
 
---- Default preset using ewa_lanczos for scaling.
+--- Default preset using ewa_lanczos for upscaling & gaussian for downscaling.
+-- Also uses debanding.
 local default_plus = {
   "preset=default",
   "upscaler=ewa_lanczos",
-  "downscaler=ewa_lanczos",
+  "downscaler=gaussian",
+  "deband=yes",
 }
 
 --- Default preset.
@@ -61,11 +63,13 @@ local default = {
   "preset=default",
 }
 
---- Fast preset using gaussian for scaling.
+--- Fast preset using gaussian for upscaling & hermite for downscaling.
+-- Also sets deband to yes.
 local fast_plus = {
   "preset=fast",
   "upscaler=gaussian",
-  "downscaler=gaussian",
+  "downscaler=hermite",
+  "deband=yes",
 }
 
 --- Fast preset.
@@ -128,10 +132,24 @@ local function set_libplacebo_bundle(preset_name)
   end
 end
 
+--- Unset the custom values when switching out of a 'plus' preset.
+local function unset_preset()
+  if current == high_quality_plus then
+    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
+    mp.commandv("change-list", "libplacebo-opts", "remove", "downscaler")
+  elseif current == (default_plus or fast_plus) then
+    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
+    mp.commandv("change-list", "libplacebo-opts", "remove", "downscaler")
+    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
+    mp.commandv("change-list", "libplacebo-opts", "remove", "deband")
+  end
+end
+
 --- Apply a libplacebo preset and update internal state, cooldown, and osd.
 -- string: preset one of the six fields in 'PRESETS'
 -- string: reason (optional) explanation of why the preset is changing
 local function set_libplacebo_opts(preset_name, reason)
+  unset_preset()
   set_libplacebo_bundle(preset_name)
   current = preset_name
 
@@ -180,15 +198,15 @@ local function framedrop_downgrade()
   last_vo_drops = vo
 
   if delta_total >= opts.downgrade_threshold then
-    if current == high_quality_plus then
+    if current == "high_quality_plus" then
       set_libplacebo_opts("high_quality", "frame_drops")
-    elseif current == high_quality then
+    elseif current == "high_quality" then
       set_libplacebo_opts("default_plus", "frame_drops")
-    elseif current == default_plus then
+    elseif current == "default_plus" then
       set_libplacebo_opts("default", "frame_drops")
-    elseif current == default then
+    elseif current == "default" then
       set_libplacebo_opts("fast_plus", "frame_drops")
-    elseif current == fast_plus then
+    elseif current == "fast_plus" then
       set_libplacebo_opts("fast", "frame_drops")
     end
   end
