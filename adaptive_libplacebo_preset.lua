@@ -214,12 +214,12 @@ end
 
 ---  Apply initial preset based on video resolution.
 local function set_initial_preset()
-  local length = property_num("video-out-params/l") or property_num("length")
-  local width = property_num("video-out-params/w") or property_num("width")
+  local width = property_num("video-out-params/w")
+  local height = property_num("video-out-params/h")
 
-  if length == 0 or width == 0 then
+  if width == 0 or height == 0 then
     set_libplacebo_opts("high_quality_plus", "initial resolution fallback")
-  elseif (width >= length and length >= 2000) or (length >= width and width >= 2000) then
+  elseif math.min(width, height) then
     set_libplacebo_opts(opts.initial_high_res_preset, "initial high-resolution profile")
   else
     set_libplacebo_opts(opts.initial_preset, "initial standard profile")
