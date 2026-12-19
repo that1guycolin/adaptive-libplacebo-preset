@@ -205,7 +205,7 @@ local function set_initial_preset()
 
   if width == 0 or height == 0 then
     set_libplacebo_opts("high_quality_plus", "initial resolution fallback")
-  elseif math.min(width, height) then
+  elseif math.min(width, height) >= 2000 then
     set_libplacebo_opts(opts.initial_high_res_preset, "initial high-resolution profile")
   else
     set_libplacebo_opts(opts.initial_preset, "initial standard profile")
