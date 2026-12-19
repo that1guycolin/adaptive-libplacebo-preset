@@ -132,24 +132,10 @@ local function set_libplacebo_bundle(preset_name)
   end
 end
 
---- Unset the custom values when switching out of a 'plus' preset.
-local function unset_preset()
-  if current == high_quality_plus then
-    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
-    mp.commandv("change-list", "libplacebo-opts", "remove", "downscaler")
-  elseif current == (default_plus or fast_plus) then
-    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
-    mp.commandv("change-list", "libplacebo-opts", "remove", "downscaler")
-    mp.commandv("change-list", "libplacebo-opts", "remove", "upscaler")
-    mp.commandv("change-list", "libplacebo-opts", "remove", "deband")
-  end
-end
-
 --- Apply a libplacebo preset and update internal state, cooldown, and osd.
 -- string: preset one of the six fields in 'PRESETS'
 -- string: reason (optional) explanation of why the preset is changing
 local function set_libplacebo_opts(preset_name, reason)
-  unset_preset()
   set_libplacebo_bundle(preset_name)
   current = preset_name
 
