@@ -25,7 +25,8 @@ local opts = {
 
   check_interval = 3.0, -- (float) how often to check for frame drops
   startup_grace = 5.0, -- (float) how long to wait after video starts to begin checking for frame drops
-  seek_grace = 3.0, -- (float) how long to wait after seeking to resume checking for frame drops
+  disturbance_grace = 3.0, -- (float) how long to wait after event to resume checking for frame drops
+  -- Events include: seeking, pausing, resizing, fullscreen, etc.
   switch_cooldown = 10.0, -- (float) how long to wait after preset changes to resume checking for frame drops
 
   downgrade_threshold = 8, -- (int) number of frames allowed in one 'check-interval' before triggering switch
@@ -88,6 +89,30 @@ local PRESETS = {
   fast = fast,
 }
 
+--- Properties whose changes cause frame-drops unrelated to shader cost.
+local DISTURBANCE_PROPS = {
+  "seeking",
+  "pause",
+  "fullscreen",
+  "speed",
+  "window-minimized",
+  "osd-width",
+  "osd-height",
+  "audio-device",
+}
+
+--- Define scripts' key bindings (as data) so they can be added/removed.
+local BINDINGS = {
+  { key = "alt+1", name = "preset_high_plus", preset = "high_quality_plus" },
+  { key = "alt+2", name = "preset_high", preset = "high_quality" },
+  { key = "alt+3", name = "preset_default_plus", preset = "default_plus" },
+  { key = "alt+4", name = "preset_default", preset = "default" },
+  { key = "alt+5", name = "preset_fast_plus", preset = "fast_plus" },
+  { key = "alt+6", name = "preset_fast", preset = "fast" },
+}
+
+local active = false
+local check_timer = nil
 local current = nil
 local last_decoder_drops = nil
 local last_vo_drops = nil
@@ -116,6 +141,16 @@ local function property_num(prop)
     return 0
   end
   return v
+end
+
+--- Avoid complete script failure due to typo in config file.
+local function check_conf()
+  for key, fallback in pairs(FALLBACKS) do
+    if not PRESETS[opts[key]] then
+      msg.warn(("invalid %s '%s', using %s"):format(key, tostring(opts[key]), fallback))
+      opts[key] = fallback
+    end
+  end
 end
 
 --- Record the current frame-drop count (so the next check measures only new drops).
@@ -222,32 +257,78 @@ local function on_file_loaded()
   end
 end
 
---- Extend grace period and reset drop counters.
-local function on_seek()
-  ignore_until = math.max(ignore_until, now() + opts.seek_grace)
-
+--- Suppress frame-drop checks briefly and discard drops counted so far.
+-- Called whenever something happens that causes drops unrelated to shader cost.
+local function on_disturbance()
+  ignore_until = math.max(ignore_until, now() + opts.disturbance_grace)
   reset_counters()
 end
 
---- Helper function that creates keybindings for manually setting libplacebo-opts preset.
--- string: key in the `input.conf` style
--- string: name
--- string: preset one of the six preset values
-local function bind_preset(key, name, preset)
-  mp.add_key_binding(key, name, function()
-    set_libplacebo_opts(preset, "manually set by user")
-  end)
+--- Add the scripts default key-binds (based on 'alt+[INT]').
+local function add_bindings()
+  for _, b in ipairs(BINDINGS) do
+    mp.add_key_binding(b.key, b.name, function()
+      set_libplacebo_opts(b.preset, "manually set by user")
+    end)
+  end
 end
 
-bind_preset("alt+1", "preset_high_plus", "high_quality_plus")
-bind_preset("alt+2", "preset_high", "high_quality")
-bind_preset("alt+3", "preset_default_plus", "default_plus")
-bind_preset("alt+4", "preset_default", "default")
-bind_preset("alt+5", "preset_fast_plus", "fast_plus")
-bind_preset("alt+6", "preset_fast", "fast")
-
-mp.register_event("file-loaded", on_file_loaded)
-if opts.adaptive_switch then
-  mp.register_event("seek", on_seek)
-  mp.add_periodic_timer(opts.check_interval, framedrop_downgrade)
+--- Remove the scripts default key-binds.
+local function remove_bindings()
+  for _, b in ipairs(BINDINGS) do
+    mp.remove_key_binding(b.name)
+  end
 end
+
+--- Turn the script's behaviour on.
+local function enable()
+  if active then
+    return
+  end
+  active = true
+
+  mp.regsiter_event("file-loaded", on_file_loaded)
+  add_bindings()
+
+  if opts.adaptive_switch then
+    msg.info("gpu-next detected, enabling adaptive switching for 'libplacebo-opts=preset'")
+    for _, prop in ipairs(DISTURBANCE_PROPS) do
+      mp.observe_property(prop, "none", on_disturbance)
+    end
+    if check_timer then
+      check_timer:resume()
+    else
+      check_timer = mp.add_periodic_timer(opts.check_interval, framedrop_downgrade)
+    end
+  end
+
+  if mp.get_propety("path") then
+    on_file_loaded()
+  end
+end
+
+--- Turn the script's behaviour off.
+local function disable()
+  if not active then
+    return
+  end
+  active = false
+  remove_bindings()
+  if opts.adaptive_switch then
+    msg.info("gpu-next not active, disabling adaptive switching")
+    mp.unobserve_property(on_disturbance)
+    if check_timer then
+      check_timer:stop()
+    end
+    current = nil
+  end
+end
+
+check_conf()
+mp.observe_property("current-vo", "string", function(_, vo)
+  if vo == "gpu-next" then
+    enable()
+  else
+    disable()
+  end
+end)
