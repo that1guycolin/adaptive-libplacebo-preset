@@ -15,7 +15,7 @@ Use the included `adaptive_libplacebo_preset.conf` file.
 -- Windows- "%APPDATA%\mpv\script-opts\adaptive_libplacebo_preset.conf"
 -- All durations are in seconds
 local opts = {
-  adaptive_switch = true, -- (bool) whether to run frame drop check
+  adaptive_switch = true, -- (bool) whether to run the script's adaptive-switch mechanism
 
   initial_preset = "high_quality_plus", -- (string) initial preset for standard videos
   initial_high_res_preset = "fast_plus", -- (string) initial preset for high resolution videos
@@ -36,7 +36,7 @@ local opts = {
 local mp = require("mp")
 local msg = require("mp.msg")
 local options = require("mp.options")
-options.read_options(opts, "adaptive_libplacebo_preset", true)
+options.read_options(opts, "adaptive_libplacebo_preset")
 
 --- High quality preset using ewa_lanczos4sharpest for upscaling & mitchell for downscaling.
 local high_quality_plus = {
@@ -168,9 +168,7 @@ end
 --- Set `libplacebo_opts=preset` & related values.
 -- string: preset_name one of the six fields in 'PRESET'
 local function set_libplacebo_bundle(preset_name)
-  for _, opt in ipairs(PRESETS[preset_name]) do
-    mp.commandv("change-list", "libplacebo-opts", "set", opt)
-  end
+  mp.commandv("change-list", "libplacebo-opts", "set", table.concat(PRESETS[preset_name], ","))
 end
 
 --- Apply a libplacebo preset and update internal state, cooldown, and osd.
