@@ -101,6 +101,12 @@ local DISTURBANCE_PROPS = {
   "audio-device",
 }
 
+--- Default values in case of issue with user config file.
+local FALLBACKS = {
+  initial_preset = "high_quality_plus",
+  initial_high_res_preset = "fast_plus",
+}
+
 --- Define scripts' key bindings (as data) so they can be added/removed.
 local BINDINGS = {
   { key = "alt+1", name = "preset_high_plus", preset = "high_quality_plus" },
@@ -235,12 +241,12 @@ end
 
 ---  Apply initial preset based on video resolution.
 local function set_initial_preset()
-  local width = property_num("video-out-params/w")
-  local height = property_num("video-out-params/h")
+  local width = property_num("current-tracks/video/demux-w")
+  local height = property_num("current-tracks/video/demux-h")
 
   if width == 0 or height == 0 then
-    set_libplacebo_opts("high_quality_plus", "initial resolution fallback")
-  elseif math.min(width, height) >= 2000 then
+    set_libplacebo_opts(opts.initial_preset, "initial resolution fallback")
+  elseif width * height >= 3.5e6 then
     set_libplacebo_opts(opts.initial_high_res_preset, "initial high-resolution profile")
   else
     set_libplacebo_opts(opts.initial_preset, "initial standard profile")
